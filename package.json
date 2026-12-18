@@ -1,0 +1,14 @@
+{
+  "name": "epic-games-fair-play-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API de démonstration pour examiner des statistiques de jeu suspectes",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test"
+  }
+}

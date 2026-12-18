@@ -1,0 +1,532 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Fair Play API",
+    "version": "1.0.0",
+    "description": "Provider-neutral contract for the Fair Play service. An internal provider and authorization module must be configured by the deploying organization; this document does not assert an Epic Games integration."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000",
+      "description": "Local development only"
+    }
+  ],
+  "tags": [
+    { "name": "Service" },
+    { "name": "Catalog" },
+    { "name": "Players" },
+    { "name": "Matches" },
+    { "name": "Rankings" },
+    { "name": "Fair play" }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Service"],
+        "summary": "Process health check",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The HTTP server is responding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "status": { "const": "ok" } },
+                  "required": ["status"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1": {
+      "get": {
+        "tags": ["Service"],
+        "summary": "Service metadata and route index",
+        "responses": {
+          "200": {
+            "description": "API metadata and supported routes.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/catalog/games": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "List games from the configured provider",
+        "responses": {
+          "200": {
+            "description": "Normalized game records.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GameListEnvelope" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/players": {
+      "get": {
+        "tags": ["Players"],
+        "summary": "List players",
+        "parameters": [
+          { "$ref": "#/components/parameters/Limit" },
+          { "$ref": "#/components/parameters/Offset" }
+        ],
+        "responses": {
+          "200": {
+            "description": "A paginated list of normalized player records.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlayerListEnvelope" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/players/{playerId}": {
+      "get": {
+        "tags": ["Players"],
+        "summary": "Get a player",
+        "parameters": [{ "$ref": "#/components/parameters/PlayerId" }],
+        "responses": {
+          "200": {
+            "description": "Normalized player record.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlayerEnvelope" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/v1/players/{playerId}/stats": {
+      "get": {
+        "tags": ["Players"],
+        "summary": "Get aggregate player statistics",
+        "parameters": [{ "$ref": "#/components/parameters/PlayerId" }],
+        "responses": {
+          "200": {
+            "description": "Provider-normalized aggregate statistics.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlayerStatsEnvelope" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/v1/matches": {
+      "get": {
+        "tags": ["Matches"],
+        "summary": "List matches",
+        "parameters": [
+          { "$ref": "#/components/parameters/Limit" },
+          { "$ref": "#/components/parameters/Offset" },
+          {
+            "name": "playerId",
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "gameId",
+            "in": "query",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A paginated list of normalized match records.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MatchListEnvelope" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/matches/{matchId}": {
+      "get": {
+        "tags": ["Matches"],
+        "summary": "Get a match",
+        "parameters": [{ "$ref": "#/components/parameters/MatchId" }],
+        "responses": {
+          "200": {
+            "description": "Normalized match record.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MatchEnvelope" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/v1/rankings": {
+      "get": {
+        "tags": ["Rankings"],
+        "summary": "List rankings",
+        "parameters": [
+          { "$ref": "#/components/parameters/Limit" },
+          { "$ref": "#/components/parameters/Offset" },
+          {
+            "name": "gameId",
+            "in": "query",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A paginated list of provider-ranked records.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RankingListEnvelope" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/anti-cheat/rules": {
+      "get": {
+        "tags": ["Fair play"],
+        "summary": "List configured analysis rules",
+        "responses": {
+          "200": {
+            "description": "Rule descriptions from the configured provider.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RuleListEnvelope" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/anti-cheat/analyze": {
+      "post": {
+        "tags": ["Fair play"],
+        "summary": "Analyze aggregate match statistics",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MatchStats" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "An advisory result; not a cheating verdict.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AnalysisEnvelope" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "413": { "$ref": "#/components/responses/PayloadTooLarge" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/v1/analyze": {
+      "post": {
+        "deprecated": true,
+        "tags": ["Fair play"],
+        "summary": "Legacy alias for anti-cheat analysis",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MatchStats" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Advisory analysis result.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AnalysisEnvelope" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 }
+      },
+      "Offset": {
+        "name": "offset",
+        "in": "query",
+        "schema": { "type": "integer", "minimum": 0, "default": 0 }
+      },
+      "PlayerId": {
+        "name": "playerId",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "minLength": 1, "maxLength": 256 }
+      },
+      "MatchId": {
+        "name": "matchId",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "minLength": 1, "maxLength": 256 }
+      }
+    },
+    "schemas": {
+      "ProviderMetadata": {
+        "type": "object",
+        "required": ["mode", "dataSource", "official", "notice"],
+        "properties": {
+          "mode": { "type": "string" },
+          "dataSource": { "type": "string" },
+          "official": { "type": "boolean" },
+          "notice": { "type": "string" },
+          "serviceName": { "type": "string" }
+        }
+      },
+      "Envelope": {
+        "type": "object",
+        "required": ["meta", "data"],
+        "properties": {
+          "meta": { "$ref": "#/components/schemas/ProviderMetadata" },
+          "data": {}
+        }
+      },
+      "PaginatedEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Envelope" },
+          {
+            "type": "object",
+            "required": ["pagination"],
+            "properties": {
+              "pagination": {
+                "type": "object",
+                "required": ["limit", "offset", "total"],
+                "properties": {
+                  "limit": { "type": "integer" },
+                  "offset": { "type": "integer" },
+                  "total": { "type": "integer" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Game": {
+        "type": "object",
+        "required": ["id", "name", "genre", "platforms"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "genre": { "type": "string" },
+          "platforms": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "PlayerStats": {
+        "type": "object",
+        "required": ["matchesPlayed", "wins", "winRate", "points"],
+        "properties": {
+          "matchesPlayed": { "type": "integer", "minimum": 0 },
+          "wins": { "type": "integer", "minimum": 0 },
+          "winRate": { "type": "number", "minimum": 0, "maximum": 1 },
+          "points": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "Player": {
+        "type": "object",
+        "required": ["id", "displayName", "gameId", "region", "platform", "stats"],
+        "properties": {
+          "id": { "type": "string" },
+          "displayName": { "type": "string" },
+          "gameId": { "type": "string" },
+          "region": { "type": "string" },
+          "platform": { "type": "string" },
+          "stats": { "$ref": "#/components/schemas/PlayerStats" }
+        }
+      },
+      "PlayerAggregateStats": {
+        "type": "object",
+        "required": ["playerId", "career", "recentMatches", "recentEliminations", "averageEliminations"],
+        "properties": {
+          "playerId": { "type": "string" },
+          "career": { "$ref": "#/components/schemas/PlayerStats" },
+          "recentMatches": { "type": "integer", "minimum": 0 },
+          "recentEliminations": { "type": "integer", "minimum": 0 },
+          "averageEliminations": { "type": "number", "minimum": 0 }
+        }
+      },
+      "Match": {
+        "type": "object",
+        "required": ["id", "playerId", "gameId", "playedAt", "durationSeconds", "outcome", "placement", "eliminations", "stats"],
+        "properties": {
+          "id": { "type": "string" },
+          "playerId": { "type": "string" },
+          "gameId": { "type": "string" },
+          "playedAt": { "type": "string", "format": "date-time" },
+          "durationSeconds": { "type": "integer", "minimum": 0 },
+          "outcome": { "type": "string" },
+          "placement": { "type": "integer", "minimum": 1 },
+          "eliminations": { "type": "integer", "minimum": 0 },
+          "stats": { "$ref": "#/components/schemas/MatchStats" }
+        }
+      },
+      "Ranking": {
+        "type": "object",
+        "required": ["rank", "playerId", "displayName", "points", "gameId"],
+        "properties": {
+          "rank": { "type": "integer", "minimum": 1 },
+          "playerId": { "type": "string" },
+          "displayName": { "type": "string" },
+          "points": { "type": "integer", "minimum": 0 },
+          "gameId": { "type": "string" }
+        }
+      },
+      "AnalysisRule": {
+        "type": "object",
+        "required": ["id", "description", "weight"],
+        "properties": {
+          "id": { "type": "string" },
+          "description": { "type": "string" },
+          "weight": { "type": "integer", "minimum": 0, "maximum": 100 }
+        }
+      },
+      "GameListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Envelope" },
+          { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Game" } } } }
+        ]
+      },
+      "PlayerListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/PaginatedEnvelope" },
+          { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Player" } } } }
+        ]
+      },
+      "PlayerEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Envelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Player" } } }
+        ]
+      },
+      "PlayerStatsEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Envelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/PlayerAggregateStats" } } }
+        ]
+      },
+      "MatchListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/PaginatedEnvelope" },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Match" }
+              }
+            }
+          }
+        ]
+      },
+      "MatchEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Envelope" },
+          { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Match" } } }
+        ]
+      },
+      "RankingListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/PaginatedEnvelope" },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Ranking" }
+              }
+            }
+          }
+        ]
+      },
+      "RuleListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Envelope" },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/AnalysisRule" }
+              }
+            }
+          }
+        ]
+      },
+      "MatchStats": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["matchDurationSeconds", "shotsFired", "hits", "headshots", "actionsPerSecond"],
+        "properties": {
+          "matchDurationSeconds": { "type": "integer", "minimum": 1, "maximum": 7200 },
+          "shotsFired": { "type": "integer", "minimum": 0, "maximum": 5000 },
+          "hits": { "type": "integer", "minimum": 0, "maximum": 5000 },
+          "headshots": { "type": "integer", "minimum": 0, "maximum": 5000 },
+          "actionsPerSecond": { "type": "integer", "minimum": 0, "maximum": 100 }
+        }
+      },
+      "AnalysisResult": {
+        "type": "object",
+        "required": ["score", "status", "indicators", "disclaimer"],
+        "properties": {
+          "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "status": { "type": "string", "enum": ["review_recommended", "no_strong_signal"] },
+          "indicators": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "description"],
+              "properties": {
+                "id": { "type": "string" },
+                "description": { "type": "string" }
+              }
+            }
+          },
+          "disclaimer": { "type": "string" }
+        }
+      },
+      "AnalysisEnvelope": {
+        "type": "object",
+        "required": ["meta", "data"],
+        "properties": {
+          "meta": { "$ref": "#/components/schemas/ProviderMetadata" },
+          "data": { "$ref": "#/components/schemas/AnalysisResult" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "meta": { "$ref": "#/components/schemas/ProviderMetadata" },
+          "error": { "type": "string" }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid query or request body.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Unauthorized": {
+        "description": "The configured authorization module denied the request.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "NotFound": {
+        "description": "The requested record does not exist.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "PayloadTooLarge": {
+        "description": "The JSON body exceeds 8 KiB.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "UnsupportedMediaType": {
+        "description": "Only application/json is accepted.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      }
+    }
+  }
+}

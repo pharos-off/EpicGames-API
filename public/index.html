@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101116">
+    <meta name="description" content="Console web Fair Play API.">
+    <title>Fair Play — Console API</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="Fair Play, accueil">
+          <span class="brand-mark">F</span>
+          <span class="brand-copy"><strong>FAIR PLAY</strong><small>CONTROL CENTER</small></span>
+        </a>
+
+        <div class="sidebar-label">ESPACE DE TRAVAIL</div>
+        <nav class="main-nav" aria-label="Navigation principale">
+          <button class="nav-link active" data-view="overview" title="Vue générale"><span class="nav-icon">◫</span>Vue générale</button>
+          <button class="nav-link" data-view="players" title="Joueurs"><span class="nav-icon">◎</span>Joueurs</button>
+          <button class="nav-link" data-view="matches" title="Matchs"><span class="nav-icon">▤</span>Matchs</button>
+          <button class="nav-link" data-view="rankings" title="Classements"><span class="nav-icon">↗</span>Classements</button>
+          <button class="nav-link" data-view="analysis" title="Analyse fair-play"><span class="nav-icon">⌁</span>Analyse fair-play</button>
+        </nav>
+
+        <div class="sidebar-label secondary-label">DÉVELOPPEURS</div>
+        <nav class="main-nav" aria-label="Outils de développement">
+          <button class="nav-link" data-view="api" title="Explorateur API"><span class="nav-icon">{ }</span>Explorateur API</button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <div class="sidebar-note">
+          <span class="pulse-dot"></span>
+          <div><strong>Serveur</strong><small id="server-status">Vérification…</small></div>
+        </div>
+        <div class="sidebar-version">FAIR PLAY API <span>v1.0.0</span></div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="breadcrumb"><span>ESPACE DE TRAVAIL</span><b>/</b><strong id="breadcrumb-current">Vue générale</strong></div>
+          <div class="topbar-right">
+            <div class="simulation-badge" id="environment-badge"><span></span>ORIGINE FOURNISSEUR À VÉRIFIER</div>
+            <div class="user-chip"><span class="user-avatar">F</span><span>Console API</span></div>
+          </div>
+        </header>
+
+        <section class="notice-banner" id="environment-notice" role="note">
+          <span class="notice-icon">i</span>
+          <p id="environment-notice-text">L’origine et l’autorisation des données sont déterminées par le fournisseur configuré.</p>
+        </section>
+
+        <div id="app" class="content" aria-live="polite">
+          <div class="loading-state"><span class="loader"></span>Chargement de la console…</div>
+        </div>
+        <footer class="footer"><span>FAIR PLAY API</span><span id="environment-footer">ORIGINE FOURNISSEUR À VÉRIFIER</span></footer>
+      </main>
+    </div>
+  </body>
+</html>
