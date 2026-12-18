@@ -1,4 +1,4 @@
-# Fair Play API
+# Epic Games-API
 
 API web provider-neutral pour un catalogue de jeux, des profils, des matchs, des classements et des signaux de fair-play.
 
