@@ -1,5 +1,7 @@
-# Contributeurs
+# Contributeurs et crédits
 
-Cette liste est réservée aux personnes qui choisissent elles-mêmes d'y figurer. Pour être ajouté, ouvrez une contribution en ajoutant votre nom ou pseudonyme et, si vous le souhaitez, un lien public.
+Cette liste crédite les personnes et outils ayant réellement contribué au projet. Les personnes choisissent elles-mêmes leur nom ou pseudonyme.
 
-Aucun contributeur supplémentaire n'est inscrit pour le moment.
+## Assistant IA
+
+- **Copilot (assistant IA)** — aide à l'implémentation de l'API web, de l'interface, du contrat OpenAPI et des tests dans ce workspace.
